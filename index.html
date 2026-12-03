@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A Secret...</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      background-color: #fdf6e3;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      color: #4a3525;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      margin-bottom: 10px;
+    }
+
+    p {
+      font-size: 1.1rem;
+      margin-bottom: 20px;
+    }
+
+    canvas {
+      background-color: #fff;
+      border: 4px solid #6f4e37;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+
+    #secret-box {
+      display: none;
+      margin-top: 20px;
+      padding: 25px 40px;
+      background-color: #d29b6e;
+      color: #fff;
+      border-radius: 16px;
+      font-size: 2.5rem;
+      font-weight: bold;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+      animation: popIn 0.4s ease-out;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.5); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .controls {
+      margin-top: 15px;
+      display: grid;
+      grid-template-columns: repeat(3, 50px);
+      gap: 8px;
+    }
+
+    button {
+      padding: 12px;
+      font-size: 1.2rem;
+      background-color: #6f4e37;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    button:active {
+      background-color: #4a3525;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Do you want to know a secret? 🤫</h1>
+  <p>Use your <b>Arrow Keys</b> (or the buttons below) to guide the tapioca pearl to the cup!</p>
+
+  <canvas id="mazeCanvas" width="320" height="320"></canvas>
+
+  <div id="secret-box">I love boba 🧋</div>
+
+  <!-- On-screen buttons for mobile or easy clicking -->
+  <div class="controls">
+    <div></div>
+    <button onclick="move(0, -1)">⬆️</button>
+    <div></div>
+    <button onclick="move(-1, 0)">⬅️</button>
+    <button onclick="move(0, 1)">⬇️</button>
+    <button onclick="move(1, 0)">➡️</button>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("mazeCanvas");
+    const ctx = canvas.getContext("2d");
+    const secretBox = document.getElementById("secret-box");
+
+    // 8x8 grid: 1 = wall, 0 = path, 2 = goal
+    const maze = [
+      [0, 1, 0, 0, 0, 1, 0, 0],
+      [0, 1, 0, 1, 0, 1, 0, 1],
+      [0, 0, 0, 1, 0, 0, 0, 1],
+      [1, 1, 1, 1, 1, 1, 0, 1],
+      [0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 1, 1, 1, 1, 1, 1, 0],
+      [0, 0, 0, 0, 0, 1, 0, 0],
+      [1, 1, 1, 1, 0, 0, 0, 2]
+    ];
+
+    const tileSize = 40;
+    let player = { x: 0, y: 0 };
+    let won = false;
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (let r = 0; r < maze.length; r++) {
+        for (let c = 0; c < maze[r].length; c++) {
+          if (maze[r][c] === 1) {
+            ctx.fillStyle = "#6f4e37"; // Brown walls
+            ctx.fillRect(c * tileSize, r * tileSize, tileSize, tileSize);
+          } else if (maze[r][c] === 2) {
+            ctx.font = "28px Arial";
+            ctx.fillText("🧋", c * tileSize + 6, r * tileSize + 30);
+          }
+        }
+      }
+
+      // Draw Player (Boba pearl)
+      ctx.fillStyle = "#2b1d12";
+      ctx.beginPath();
+      ctx.arc(
+        player.x * tileSize + tileSize / 2,
+        player.y * tileSize + tileSize / 2,
+        13,
+        0,
+        Math.PI * 2
+      );
+      ctx.fill();
+    }
+
+    function move(dx, dy) {
+      if (won) return;
+
+      const newX = player.x + dx;
+      const newY = player.y + dy;
+
+      // Check boundaries and walls
+      if (
+        newY >= 0 && newY < maze.length &&
+        newX >= 0 && newX < maze[0].length &&
+        maze[newY][newX] !== 1
+      ) {
+        player.x = newX;
+        player.y = newY;
+        draw();
+
+        // Check if player reached the goal
+        if (maze[newY][newX] === 2) {
+          won = true;
+          secretBox.style.display = "block";
+        }
+      }
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) {
+        e.preventDefault();
+      }
+      if (e.key === "ArrowUp") move(0, -1);
+      if (e.key === "ArrowDown") move(0, 1);
+      if (e.key === "ArrowLeft") move(-1, 0);
+      if (e.key === "ArrowRight") move(1, 0);
+    });
+
+    draw();
+  </script>
+
+</body>
+</html>
